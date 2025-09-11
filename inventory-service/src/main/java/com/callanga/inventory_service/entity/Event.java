@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -37,6 +38,6 @@ public class Event {
     // One venue can host multiple events, not @OneToMany (one event can have multiple venue)
     // (Many event To One venue)
     @ManyToOne
-    @Column(name = "venue_id")
+    @JoinColumn(name = "venue_id")
     private Venue venue;
 }
