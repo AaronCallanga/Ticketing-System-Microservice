@@ -1,6 +1,7 @@
 package com.callanga.inventory_service.controller;
 
 import com.callanga.inventory_service.dto.EventInventoryResponse;
+import com.callanga.inventory_service.dto.VenueInventoryResponse;
 import com.callanga.inventory_service.service.InventoryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -25,6 +26,6 @@ public class InventoryController {
 
     @GetMapping("/venue/{venueId}")
     public ResponseEntity<VenueInventoryResponse> inventoryByVenueId(@PathVariable Long venueId) {
-        return inventoryService.getVenueById(venueId);
+        return inventoryService.getVenueInformationById(venueId);
     }
 }
