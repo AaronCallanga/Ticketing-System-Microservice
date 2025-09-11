@@ -26,6 +26,6 @@ public class InventoryController {
 
     @GetMapping("/venue/{venueId}")
     public ResponseEntity<VenueInventoryResponse> inventoryByVenueId(@PathVariable Long venueId) {
-        return inventoryService.getVenueInformationById(venueId);
+        return ResponseEntity.ok(inventoryService.getVenueInformationById(venueId));
     }
 }
