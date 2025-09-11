@@ -5,6 +5,7 @@ import com.callanga.inventory_service.service.InventoryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -19,6 +20,11 @@ public class InventoryController {
 
     @GetMapping("/events")
     public ResponseEntity<List<EventInventoryResponse>> inventoryGetAllEvents() {
-        return inventoryService.getAllEvents();
+        return ResponseEntity.ok(inventoryService.getAllEvents());
+    }
+
+    @GetMapping("/venue/{venueId}")
+    public ResponseEntity<VenueInventoryResponse> inventoryByVenueId(@PathVariable Long venueId) {
+        return inventoryService.getVenueById(venueId);
     }
 }
