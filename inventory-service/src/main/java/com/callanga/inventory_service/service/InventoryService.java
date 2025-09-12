@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class InventoryService {
+public class InventoryService { // should return entity not dtos, but for the sake of simplicity do dto
 
     private final EventRepository eventRepository;
     private final VenueRepository venueRepository;
@@ -41,6 +41,18 @@ public class InventoryService {
                 .venueId(venue.getId())
                 .totalCapacity(venue.getTotalCapacity())
                 .venueName(venue.getName())
+                .build();
+    }
+
+    public EventInventoryResponse getEventById(Long eventId) {
+        Event event = eventRepository.findById(eventId)
+                .orElseThrow(() -> new RuntimeException("Event don't exist"));
+        return EventInventoryResponse.builder()
+                .eventId(event.getId())
+                .event(event.getName())
+                .capacity(event.getLeftCapacity())
+                .venue(event.getVenue())
+                .ticketPrice(event.getTicketPrice())
                 .build();
     }
 }
