@@ -2,12 +2,15 @@ package com.callanga.booking_service.service;
 
 import com.callanga.booking_service.dto.BookingRequest;
 import com.callanga.booking_service.dto.BookingResponse;
+import com.callanga.booking_service.repository.CustomerRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class BookingService {
 
-
+    private final CustomerRepository customerRepository;
 
     public BookingResponse createBooking(BookingRequest bookingRequest) {
         // Check if user exist
