@@ -23,8 +23,10 @@ public class BookingService {
         // Check if there is enough inventory
         EventInventoryResponse eventInventoryResponse =
                 inventoryServiceClient.getEventById(bookingRequest.getEventId());
-        System.out.println("eventInventoryResponse: " + eventInventoryResponse);
-        // Get Event information to also get Venue information
+
+        if (eventInventoryResponse.getCapacity() < bookingRequest.getTicketCount()) {
+            throw new RuntimeException("Ticket limit exceeded");
+        }
         // Create booking
         // Send booking to Order Service through kafka topic
         return BookingResponse.builder().build();
