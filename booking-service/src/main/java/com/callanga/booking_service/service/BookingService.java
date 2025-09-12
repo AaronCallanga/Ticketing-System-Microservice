@@ -2,6 +2,7 @@ package com.callanga.booking_service.service;
 
 import com.callanga.booking_service.dto.BookingRequest;
 import com.callanga.booking_service.dto.BookingResponse;
+import com.callanga.booking_service.entity.Customer;
 import com.callanga.booking_service.repository.CustomerRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -14,6 +15,8 @@ public class BookingService {
 
     public BookingResponse createBooking(BookingRequest bookingRequest) {
         // Check if user exist
+        final Customer customer = customerRepository.findById(bookingRequest.getUserId())
+                .orElseThrow(() -> new RuntimeException("Customer not found"));
         // Check if there is enough inventory
         // Get Event information to also get Venue information
         // Create booking
