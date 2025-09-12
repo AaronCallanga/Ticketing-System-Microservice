@@ -1,6 +1,6 @@
 package com.callanga.booking_service.client;
 
-import com.callanga.booking_service.dto.InventoryResponse;
+import com.callanga.booking_service.dto.EventInventoryResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -15,7 +15,7 @@ public class InventoryServiceClient {
 
     private final RestTemplate restTemplate;
 
-    public InventoryResponse getEventById(Long eventId) {
-        return restTemplate.getForObject(inventoryServiceUrl + "/event/" + eventId, InventoryResponse.class);
+    public EventInventoryResponse getEventById(Long eventId) {
+        return restTemplate.getForObject(inventoryServiceUrl + "/events/{eventId}", EventInventoryResponse.class, eventId);
     }
 }

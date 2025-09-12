@@ -11,8 +11,7 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class InventoryResponse {
-
+public class EventInventoryResponse {
     private Long eventId;
     private String event;
     private Long capacity;

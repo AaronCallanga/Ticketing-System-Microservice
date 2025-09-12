@@ -3,6 +3,7 @@ package com.callanga.booking_service.service;
 import com.callanga.booking_service.client.InventoryServiceClient;
 import com.callanga.booking_service.dto.BookingRequest;
 import com.callanga.booking_service.dto.BookingResponse;
+import com.callanga.booking_service.dto.EventInventoryResponse;
 import com.callanga.booking_service.entity.Customer;
 import com.callanga.booking_service.repository.CustomerRepository;
 import lombok.RequiredArgsConstructor;
@@ -20,9 +21,12 @@ public class BookingService {
         final Customer customer = customerRepository.findById(bookingRequest.getUserId())
                 .orElseThrow(() -> new RuntimeException("Customer not found"));
         // Check if there is enough inventory
+        EventInventoryResponse eventInventoryResponse =
+                inventoryServiceClient.getEventById(bookingRequest.getEventId());
+        System.out.println("eventInventoryResponse: " + eventInventoryResponse);
         // Get Event information to also get Venue information
         // Create booking
         // Send booking to Order Service through kafka topic
-
+        return BookingResponse.builder().build();
     }
 }
