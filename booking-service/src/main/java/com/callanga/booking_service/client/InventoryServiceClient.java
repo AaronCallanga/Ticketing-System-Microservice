@@ -16,6 +16,6 @@ public class InventoryServiceClient {
     private final RestTemplate restTemplate;
 
     public InventoryResponse getEventById(Long eventId) {
-
+        return restTemplate.getForObject(inventoryServiceUrl + "/event/" + eventId, InventoryResponse.class);
     }
 }
