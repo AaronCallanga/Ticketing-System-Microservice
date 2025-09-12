@@ -28,6 +28,7 @@ public class BookingService {
         // Check if user exist
         final Customer customer = customerRepository.findById(bookingRequest.getUserId())
                 .orElseThrow(() -> new RuntimeException("Customer not found"));
+
         // Check if there is enough inventory
         EventInventoryResponse eventInventoryResponse =
                 inventoryServiceClient.getEventById(bookingRequest.getEventId());
@@ -35,8 +36,10 @@ public class BookingService {
         if (eventInventoryResponse.getCapacity() < bookingRequest.getTicketCount()) {
             throw new RuntimeException("Ticket limit exceeded");
         }
+
         // Create booking
         BookingEvent bookingEvent = createBookingEvent(bookingRequest, customer, eventInventoryResponse);
+
         // Send booking to Order Service through kafka topic
         kafkaTemplate.send("booking", bookingEvent);
         log.info("Booking sent to Kafka: {}", bookingEvent);
