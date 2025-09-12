@@ -1,5 +1,6 @@
 package com.callanga.booking_service.service;
 
+import com.callanga.booking_service.client.InventoryServiceClient;
 import com.callanga.booking_service.dto.BookingRequest;
 import com.callanga.booking_service.dto.BookingResponse;
 import com.callanga.booking_service.entity.Customer;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Service;
 public class BookingService {
 
     private final CustomerRepository customerRepository;
+    private final InventoryServiceClient inventoryServiceClient;
 
     public BookingResponse createBooking(BookingRequest bookingRequest) {
         // Check if user exist
