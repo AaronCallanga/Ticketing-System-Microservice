@@ -1,5 +1,7 @@
 package com.callanga.booking_service.controller;
 
+import com.callanga.booking_service.dto.BookingRequest;
+import com.callanga.booking_service.dto.BookingResponse;
 import com.callanga.booking_service.service.BookingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

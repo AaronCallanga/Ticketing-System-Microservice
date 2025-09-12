@@ -1,4 +1,20 @@
 package com.callanga.booking_service.service;
 
+import com.callanga.booking_service.dto.BookingRequest;
+import com.callanga.booking_service.dto.BookingResponse;
+import org.springframework.stereotype.Service;
+
+@Service
 public class BookingService {
+
+
+
+    public BookingResponse createBooking(BookingRequest bookingRequest) {
+        // Check if user exist
+        // Check if there is enough inventory
+        // Get Event information to also get Venue information
+        // Create booking
+        // Send booking to Order Service through kafka topic
+
+    }
 }
