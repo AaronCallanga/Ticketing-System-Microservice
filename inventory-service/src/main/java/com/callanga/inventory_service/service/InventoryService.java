@@ -7,6 +7,7 @@ import com.callanga.inventory_service.entity.Venue;
 import com.callanga.inventory_service.repository.EventRepository;
 import com.callanga.inventory_service.repository.VenueRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
@@ -15,6 +16,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class InventoryService { // should return entity not dtos, but for the sake of simplicity do dto
 
     private final EventRepository eventRepository;
@@ -61,5 +63,6 @@ public class InventoryService { // should return entity not dtos, but for the sa
                 .orElseThrow(() -> new RuntimeException("Event don't exist"));
         event.setLeftCapacity(event.getLeftCapacity() - ticketBooked);
         eventRepository.save(event);
+        log.info("Updated event capacity for event id: {} with tickets booked: {}", eventId, ticketBooked);
     }
 }

@@ -1,6 +1,7 @@
 package com.example.order_service.service;
 
 import com.callanga.booking_service.event.BookingEvent;
+import com.example.order_service.client.InventoryServiceClient;
 import com.example.order_service.entity.Order;
 import com.example.order_service.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Service;
 public class OrderService {
 
     private final OrderRepository orderRepository;
+    private InventoryServiceClient inventoryServiceClient;
 
     @KafkaListener(topics = "booking", groupId = "order-service")
     public void orderEvent(BookingEvent bookingEvent) {
