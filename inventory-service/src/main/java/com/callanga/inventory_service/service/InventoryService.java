@@ -55,4 +55,11 @@ public class InventoryService { // should return entity not dtos, but for the sa
                 .ticketPrice(event.getTicketPrice())
                 .build();
     }
+
+    public void updateEventCapacity(Long eventId, Long ticketBooked) {
+        Event event = eventRepository.findById(eventId)
+                .orElseThrow(() -> new RuntimeException("Event don't exist"));
+        event.setLeftCapacity(event.getLeftCapacity() - ticketBooked);
+        eventRepository.save(event);
+    }
 }
