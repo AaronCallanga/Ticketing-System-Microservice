@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -32,5 +33,13 @@ public class InventoryController {
     @GetMapping("/venues/{venueId}")
     public ResponseEntity<VenueInventoryResponse> inventoryByVenueId(@PathVariable Long venueId) {
         return ResponseEntity.ok(inventoryService.getVenueInformationById(venueId));
+    }
+
+    @PutMapping("/event/{eventId}/capacity/{capacity}")
+    public ResponseEntity<Void> updateEventCapacity(
+            @PathVariable(name = "eventId") Long eventId,
+            @PathVariable(name = "capacity") Long ticketBooked) {
+        inventoryService.updateEventCapacity(eventId, ticketBooked);
+        return ResponseEntity.ok().build();
     }
 }

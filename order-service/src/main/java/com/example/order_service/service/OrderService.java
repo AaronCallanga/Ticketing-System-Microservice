@@ -22,6 +22,7 @@ public class OrderService {
         // Create Order object for DB
         Order order = createOrder(bookingEvent);
         orderRepository.save(order);
+
         // Update Inventory
     }
 
