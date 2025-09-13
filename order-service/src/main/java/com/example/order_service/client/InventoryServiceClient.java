@@ -16,7 +16,7 @@ public class InventoryServiceClient {
     private final RestTemplate restTemplate;
 
     public ResponseEntity<Void> updateInventory(Long eventId, Long ticketCount) {
-        restTemplate.put(inventoryServiceUrl + "/event/{eventId}/capacity/{capacity}" + eventId, ticketCount);
+        restTemplate.put(inventoryServiceUrl + "/event/{eventId}/capacity/{capacity}", null, eventId, ticketCount);
         return ResponseEntity.ok().build();
     }
 

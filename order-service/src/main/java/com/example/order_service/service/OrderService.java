@@ -15,7 +15,7 @@ import org.springframework.stereotype.Service;
 public class OrderService {
 
     private final OrderRepository orderRepository;
-    private InventoryServiceClient inventoryServiceClient;
+    private final InventoryServiceClient inventoryServiceClient;
 
     @KafkaListener(topics = "booking", groupId = "order-service")
     public void orderEvent(BookingEvent bookingEvent) {
@@ -26,6 +26,8 @@ public class OrderService {
         orderRepository.save(order);
 
         // Update Inventory
+        inventoryServiceClient.updateInventory(order.getEventId(), order.getTicketCount());
+        log.info("Inventory updated for event: {}, less tickets: {}", order.getEventId(), order.getTicketCount());
     }
 
     private Order createOrder(BookingEvent bookingEvent) {
