@@ -1,0 +1,80 @@
+1. Docker Compose (add two services)
+  keycloak-db:
+    container_name: keycloak-mysql
+    image: mysql:latest
+    volumes:
+      - ./volume-data/mysql_keycloak_data:/var/lib/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: keycloak
+      MYSQL_USER: keycloak
+      MYSQL_PASSWORD: password
+
+  keycloak:
+    container_name: keycloak
+    image: quay.io/keycloak/keycloak:latest
+    command: [ "start-dev", "--import-realm" ]
+    environment:
+      DB_VENDOR: MYSQL
+      DB_ADDR: mysql
+      DB_DATABASE: keycloak
+      DB_USER: keycloak
+      DB_PASSWORD: password
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+    ports:
+      - "8091:8080"
+    volumes:
+      - ./docker/keycloak/realms/:/opt/keycloak/data/import/
+    depends_on:
+      - keycloak-db
+
+Go to localhost:8091 (Keycloak Server)
+Create a Realm
+Create a Client (add any client-id)
+Enable Client Authentication
+Disable Standard Flow
+Enable Service Account Roles  (for jwt)
+Save
+
+2. Add spring oauth2 resource server dependency
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+		</dependency>
+
+3. Create Security Config
+	@Configuration
+	public class SecurityConfig {
+
+  	  @Value("${keycloak.auth.jwk-set-uri}")
+  	  private String jwkSetUri;
+
+   	 @Bean
+   	 public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    	    return http.authorizeHttpRequests(auth ->
+       	         auth.anyRequest().authenticated())
+    	            .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()))
+          	    .build();
+    	}
+
+    	@Bean
+   	 public JwtDecoder jwtDecoder() {
+        return NimbusJwtDecoder.withJwkSetUri(jwkSetUri).build();
+    	}
+    }
+
+4. Application Properties  (go to Keycloak Server -> Realm Settings -> Endpoints -> OpenID Endpoint Configuration to get the data)
+
+# Keycloak
+keycloak.auth.jwk-set-uri=http://localhost:8091/realms/ticketing-security-realm/protocol/openid-connect/certs         ("jwks_uri")
+spring.security.oauth2.resourceserver.jwt.issuer-uri=http://localhost:8091/realms/ticketing-security-realm	      ("issuer")
+
+5. In Postman, Click OAuth 2.0 Authorization		(Keycloak Server -> Clients -> {created-client}
+	Token Name = token
+	Grant type = Client Credentials
+	Client ID = ticketing-client-id  			(Settings -> Client ID)
+	Client Secret = zoiMXONX23lBLfHDzbHLSSBnnHkXYbaR	(Credentials -> Client Secret)
+
+
+	
