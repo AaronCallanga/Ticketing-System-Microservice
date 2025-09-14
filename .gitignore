@@ -1,0 +1,20 @@
+# Ignore MySQL container data
+inventory-service/volume-data/
+
+# Ignore IntelliJ/IDEA
+.idea/
+*.iml
+
+# Ignore VSCode
+.vscode/
+
+# Ignore build outputs
+target/
+build/
+
+# Ignore logs
+*.log
+
+# Ignore OS files
+.DS_Store
+Thumbs.db
