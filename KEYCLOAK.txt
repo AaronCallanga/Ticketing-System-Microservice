@@ -77,4 +77,14 @@ spring.security.oauth2.resourceserver.jwt.issuer-uri=http://localhost:8091/realm
 	Client Secret = zoiMXONX23lBLfHDzbHLSSBnnHkXYbaR	(Credentials -> Client Secret)
 
 
-	
+NOTES:
+To prevent user accessing the service instances directly. 
+1. Network-level restriction (Docker/K8s)  - Even better — don’t expose your services at all.
+In Docker Compose: expose only the gateway (8080), keep services internal.
+In Kubernetes: expose services only to the cluster, not the internet.
+That way, the only public entrypoint is the gateway.
+
+2. Secure each service as a resource server (best practice)
+Every microservice should also be configured as an OAuth2 Resource Server.
+That means each service validates JWTs too.
+ex: SecurityConfig for both booking-service and inventory-service...
