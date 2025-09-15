@@ -1,0 +1,37 @@
+package com.callanga.api_gateway.routes;
+
+import org.springframework.cloud.gateway.server.mvc.filter.CircuitBreakerFilterFunctions;
+import org.springframework.cloud.gateway.server.mvc.handler.GatewayRouterFunctions;
+import org.springframework.cloud.gateway.server.mvc.handler.HandlerFunctions;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.servlet.function.RequestPredicates;
+import org.springframework.web.servlet.function.RouterFunction;
+import org.springframework.web.servlet.function.ServerResponse;
+
+import java.net.URI;
+
+@Configuration
+public class BookingGatewayConfig {
+
+    @Bean
+    public RouterFunction<ServerResponse> bookingRoutes() {
+        return GatewayRouterFunctions.route("booking-routes")
+                                     .route(
+                                             RequestPredicates.path("/api/v1/bookings/**"),
+                                             HandlerFunctions.http("http://localhost:8081"))
+                                     .filter(CircuitBreakerFilterFunctions.circuitBreaker(
+                                             "bookingServiceCB", URI.create("forward:/fallback/bookings")))
+                                     .build();
+    }
+
+    @Bean
+    public RouterFunction<ServerResponse> bookingFallback() {
+        return GatewayRouterFunctions.route("booking-fallback")
+                                     .route(RequestPredicates.path("/fallback/bookings"),
+                                             request -> ServerResponse.status(HttpStatus.SERVICE_UNAVAILABLE)
+                                                                      .body("Booking service is currently unavailable"))
+                                     .build();
+    }
+}
