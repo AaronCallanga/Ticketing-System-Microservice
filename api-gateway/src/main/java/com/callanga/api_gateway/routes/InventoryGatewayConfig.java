@@ -12,6 +12,8 @@ import org.springframework.web.servlet.function.ServerResponse;
 
 import java.net.URI;
 
+import static org.springframework.cloud.gateway.server.mvc.filter.FilterFunctions.setPath;
+
 @Configuration
 public class InventoryGatewayConfig {
 
@@ -32,6 +34,15 @@ public class InventoryGatewayConfig {
                                      .route(RequestPredicates.path("/fallback/inventories"),
                                              request -> ServerResponse.status(HttpStatus.SERVICE_UNAVAILABLE)
                                                                       .body("Inventory service is currently unavailable"))
+                                     .build();
+    }
+
+    @Bean
+    public RouterFunction<ServerResponse> inventoryServiceApiDocs() {
+        return GatewayRouterFunctions.route("inventory-service-api-docs")
+                                     .route(RequestPredicates.path("/docs/inventoryservice/v3/api-docs"),
+                                             HandlerFunctions.http("http://localhost:8080"))
+                                     .filter(setPath("/v3/api-docs"))
                                      .build();
     }
 }
