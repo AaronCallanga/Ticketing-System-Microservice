@@ -15,7 +15,7 @@ import java.net.URI;
 import static org.springframework.cloud.gateway.server.mvc.filter.FilterFunctions.setPath;
 
 @Configuration
-public class InventoryGatewayConfig {
+public class InventoryServiceRoutes {
 
     @Bean
     public RouterFunction<ServerResponse> inventoryRoutes() {

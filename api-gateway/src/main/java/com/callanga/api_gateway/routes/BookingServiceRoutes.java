@@ -15,7 +15,7 @@ import java.net.URI;
 import static org.springframework.cloud.gateway.server.mvc.filter.FilterFunctions.setPath;
 
 @Configuration
-public class BookingGatewayConfig {
+public class BookingServiceRoutes {
 
     @Bean
     public RouterFunction<ServerResponse> bookingRoutes() {
