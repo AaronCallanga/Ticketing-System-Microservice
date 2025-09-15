@@ -1,0 +1,128 @@
+GATEWAY CIRCUIT BREAKER IMPLEMENTATION
+1. DEPENDENCY
+		<dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-starter-circuitbreaker-resilience4j</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+
+2. APPLICATION.PROPERTIES
+# Actuator
+management.health.circuitbreakers.enabled=true
+# Expose all endpoints
+management.endpoints.jmx.exposure.include=*
+management.endpoint.health.show-details=always
+
+# Resilience4j
+resilience4j.circuitbreaker.configs.default.register-health-indicator=true
+resilience4j.circuitbreaker.configs.default.sliding-window-type=COUNT_BASED
+resilience4j.circuitbreaker.configs.default.sliding-window-size=8
+# If 50% (.50) of the request in sliding window size (8) fails then move to CLOSE position to OPEN position
+resilience4j.circuitbreaker.configs.default.failure-rate-threshold=50
+resilience4j.circuitbreaker.configs.default.minimum-number-of-calls=4
+resilience4j.circuitbreaker.configs.default.waitDurationInOpenState=5s
+resilience4j.circuitbreaker.configs.default.permittedNumberOfCallsInHalfOpenState=2
+resilience4j.circuitbreaker.configs.default.automaticTransitionFromOpenToHalfOpenEnabled=true
+
+resilience4j.timelimiter.configs.default.timeout-duration=3s
+resilience4j.retry.configs.default.max-attempts=3
+resilience4j.retry.configs.default.wait-duration=2s
+
+3. ADD FILTER AND FALLBACK
+@Configuration
+public class BookingGatewayConfig {
+
+    @Bean
+    public RouterFunction<ServerResponse> bookingRoutes() {
+        return GatewayRouterFunctions.route("booking-routes")
+                                     .route(
+                                             RequestPredicates.path("/api/v1/bookings/**"),
+                                             HandlerFunctions.http("http://localhost:8081"))
+                                     .filter(CircuitBreakerFilterFunctions.circuitBreaker(
+                                             "bookingServiceCB", URI.create("forward:/fallback/bookings")))
+                                     .build();
+    }
+
+// THIS CAN BE A CONTROLLER (SEE EXAMPLE BELOW)
+    @Bean
+    public RouterFunction<ServerResponse> bookingFallback() {
+        return GatewayRouterFunctions.route("booking-fallback")
+                                     .route(RequestPredicates.path("/fallback/bookings"),
+                                             request -> ServerResponse.status(HttpStatus.SERVICE_UNAVAILABLE)
+                                                                      .body("Booking service is currently unavailable"))
+                                     .build();
+    }
+}
+
+
+@Configuration
+public class InventoryGatewayConfig {
+
+    @Bean
+    public RouterFunction<ServerResponse> inventoryRoutes() {
+        return GatewayRouterFunctions.route("inventory-routes")
+                                     .route(
+                                             RequestPredicates.path("/api/v1/inventories/**"),
+                                             HandlerFunctions.http("http://localhost:8080"))
+                                     .filter(CircuitBreakerFilterFunctions.circuitBreaker(
+                                             "inventoryServiceCB", URI.create("forward:/fallback/inventories")))
+                                     .build();
+    }
+
+    @Bean
+    public RouterFunction<ServerResponse> inventoryFallback() {
+        return GatewayRouterFunctions.route("inventory-fallback")
+                                     .route(RequestPredicates.path("/fallback/inventories"),
+                                             request -> ServerResponse.status(HttpStatus.SERVICE_UNAVAILABLE)
+                                                                      .body("Inventory service is currently unavailable"))
+                                     .build();
+    }
+}
+
+
+
+
+// SECOND APPROACH TO PROVIDE FALLBACK METHOD INSTEAD OF ROUTERFUNCTION IN GATEWAY
+@RestController
+@RequestMapping("/fallback")
+public class FallbackController {
+
+    @GetMapping("/bookings")
+    @PostMapping("/bookings")
+    @PutMapping("/bookings")
+    @DeleteMapping("/bookings")
+    public ResponseEntity<String> bookingFallback() {
+        return ResponseEntity
+                .status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body("Booking Service is temporarily unavailable. Please try again later.");
+    }
+
+    @GetMapping("/inventories")
+    @PostMapping("/inventories")
+    @PutMapping("/inventories")
+    @DeleteMapping("/inventories")
+    public ResponseEntity<String> inventoryFallback() {
+        return ResponseEntity
+                .status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body("Inventory Service is temporarily unavailable. Please try again later.");
+    }
+}
+
+
+SERVICE-TO-SERVICE CIRCUIT BREAKER IMPLEMENTATION (whenever a service calls another service)
+    @CircuitBreaker(name = "inventoryServiceCB", fallbackMethod = "getInventoryFallback")
+    public String getInventoryForEvent(Long eventId) {
+        return restTemplate.getForObject(
+                "http://inventory-service/api/v1/inventories/events/" + eventId,
+                String.class
+        );
+    }
+
+    // Fallback method when circuit is OPEN or call fails
+    public String getInventoryFallback(Long eventId, Throwable t) {
+        return "Inventory unavailable for event " + eventId + ". Please try again later.";
+    }
